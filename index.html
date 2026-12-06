@@ -166,6 +166,20 @@ Google 계정으로 로그인
 </button>
 <p class="muted" style="text-align:center;margin-top:16px">로그인하면 NATION WAR 이용약관에 동의한 것으로 간주됩니다.</p>
 </dialog>
+
+<dialog id="profileDialog">
+<button type="button" class="close" id="profileClose">×</button>
+<div class="eyebrow">COMMANDER PROFILE</div>
+<h2>내 프로필</h2>
+<p class="muted">게임에서 표시될 닉네임을 설정하세요.</p>
+<label class="field">닉네임
+<input id="nicknameInput" maxlength="12" minlength="2" autocomplete="off" placeholder="2~12자">
+</label>
+<div class="notice" id="nicknameStatus">닉네임 변경 가능 여부를 확인하고 있습니다.</div>
+<p class="muted">한글·영문·숫자·밑줄(_)만 사용할 수 있습니다. 닉네임은 30일에 한 번 변경할 수 있습니다.</p>
+<button class="btn full" id="saveNickname">닉네임 저장</button>
+<button class="btn danger full" id="logoutButton">로그아웃</button>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -228,7 +242,7 @@ async function loadProfile(){
 if(!user){profile=null;return;}
 
 const {data,error}=await db.from("profiles")
-.select("id,nickname")
+.select("id,nickname,nickname_changed_at")
 .eq("id",user.id)
 .maybeSingle();
 
@@ -240,11 +254,11 @@ return;
 }
 
 const metadata=user.user_metadata||{};
-const nickname=metadata.full_name||metadata.name||user.email?.split("@")[0]||"사령관";
+const nickname=(metadata.full_name||metadata.name||user.email?.split("@")[0]||"사령관").trim();
 
 const {data:created,error:createError}=await db.from("profiles")
 .upsert({id:user.id,nickname:nickname.slice(0,12)},{onConflict:"id"})
-.select("id,nickname")
+.select("id,nickname,nickname_changed_at")
 .single();
 
 if(createError)throw createError;
@@ -252,7 +266,73 @@ profile=created;
 }
 
 function updateAccount(){
-$("#account").textContent=user?(profile?.nickname||"사령관")+" · 로그아웃":"로그인";
+$("#account").textContent=user?(profile?.nickname||"사령관")+" · 프로필":"로그인";
+}
+
+function nicknameCooldown(){
+if(!profile?.nickname_changed_at)return {available:true,remaining:0};
+const next=new Date(profile.nickname_changed_at).getTime()+30*24*60*60*1000;
+const remaining=Math.max(0,next-Date.now());
+return {available:remaining===0,remaining,next};
+}
+
+function formatRemaining(ms){
+const totalMinutes=Math.ceil(ms/60000);
+const days=Math.floor(totalMinutes/1440);
+const hours=Math.floor((totalMinutes%1440)/60);
+const minutes=totalMinutes%60;
+if(days>0)return `${days}일 ${hours}시간 후`;
+if(hours>0)return `${hours}시간 ${minutes}분 후`;
+return `${minutes}분 후`;
+}
+
+function renderProfileDialog(){
+if(!user||!profile)return;
+$("#nicknameInput").value=profile.nickname||"";
+const cooldown=nicknameCooldown();
+const status=$("#nicknameStatus");
+const save=$("#saveNickname");
+if(cooldown.available){
+status.textContent=profile.nickname_changed_at
+?"닉네임을 변경할 수 있습니다."
+:"첫 닉네임을 설정할 수 있습니다.";
+save.disabled=false;
+save.textContent="닉네임 저장";
+}else{
+status.textContent=`다음 변경 가능: ${new Date(cooldown.next).toLocaleString("ko-KR")} · ${formatRemaining(cooldown.remaining)}`;
+save.disabled=true;
+save.textContent="30일 대기 중";
+}
+}
+
+async function openProfile(){
+if(!user){askLogin();return;}
+renderProfileDialog();
+$("#profileDialog").showModal();
+}
+
+async function saveNickname(){
+if(!user||!profile)return;
+const nickname=$("#nicknameInput").value.trim();
+if(nickname===profile.nickname){
+toast("현재 사용 중인 닉네임입니다.");
+return;
+}
+const button=$("#saveNickname");
+button.disabled=true;
+try{
+const {error}=await db.rpc("change_nickname",{p_nickname:nickname});
+if(error)throw error;
+await loadProfile();
+updateAccount();
+renderProfileDialog();
+await loadRooms();
+if(currentRoom)await refreshWaitingRoom();
+toast("닉네임이 변경되었습니다!");
+}catch(err){
+toast(err.message||"닉네임 변경에 실패했습니다.");
+renderProfileDialog();
+}
 }
 
 async function authChanged(session){
@@ -618,18 +698,24 @@ $("#refresh").onclick=()=>loadRooms()
 .then(()=>toast("목록을 갱신했습니다."))
 .catch(e=>toast(e.message));
 
-$("#account").onclick=async()=>{
-if(user){
-const {error}=await db.auth.signOut();
-if(error)toast(error.message);
-else toast("로그아웃했습니다.");
-}else{
-askLogin();
-}
+$("#account").onclick=()=>{
+if(user)openProfile();
+else askLogin();
 };
 
 $("#googleLogin").onclick=loginWithGoogle;
 $("#authClose").onclick=()=>$("#authDialog").close();
+$("#profileClose").onclick=()=>$("#profileDialog").close();
+$("#saveNickname").onclick=saveNickname;
+
+$("#logoutButton").onclick=async()=>{
+const {error}=await db.auth.signOut();
+if(error)toast(error.message);
+else{
+$("#profileDialog").close();
+toast("로그아웃했습니다.");
+}
+};
 
 $("#readyButton").onclick=toggleReady;
 $("#startButton").onclick=startGame;
@@ -694,4 +780,3 @@ toast("연결 오류: "+e.message);
 </script>
 </body>
 </html>
-
