@@ -7,14 +7,30 @@
 <title>NATION WAR | 국가전쟁</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#0b1422;--panel:#142238;--panel2:#1b2d45;--line:#30445f;--text:#edf4ff;--muted:#9aacc2;--blue:#91baff;--green:#8de0bd;--red:#ff9292}
+:root{
+ color-scheme:dark;
+ --bg:#0b1422;--panel:#142238;--panel2:#1b2d45;
+ --line:#30445f;--text:#edf4ff;--muted:#9aacc2;
+ --blue:#91baff;--green:#8de0bd;--red:#ff9292
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#1a2c45,var(--bg) 65%);color:var(--text);font-family:system-ui,"Noto Sans KR",sans-serif;min-height:100vh}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#1a2c45,var(--bg) 65%);
+ color:var(--text);font-family:system-ui,"Noto Sans KR",sans-serif;min-height:100vh
+}
 button,input,select{font:inherit}
 button{cursor:pointer}
-header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#101d2edb;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-.logo{font-weight:900;letter-spacing:2px;font-size:17px}.logo span{color:var(--blue)}
-#account{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 15px;border-radius:9px}
+header{
+ height:70px;padding:0 6%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--line);
+ background:#101d2edb;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)
+}
+.logo{font-weight:900;letter-spacing:2px;font-size:17px}
+.logo span{color:var(--blue)}
+#account{
+ border:1px solid var(--line);background:var(--panel2);
+ color:var(--text);padding:9px 15px;border-radius:9px
+}
 main{width:min(1100px,92%);margin:35px auto 0}
 h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;margin:15px 0}
 h2{font-size:22px;margin:0 0 17px}
@@ -24,162 +40,236 @@ p{color:var(--muted);line-height:1.7}
 .hero{padding:35px 0 25px}
 .hero p{font-size:14px}
 .grid{display:grid;grid-template-columns:1.3fr .8fr;gap:18px;align-items:start}
-.panel{background:linear-gradient(145deg,#17283e,#111e30);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.panel{
+ background:linear-gradient(145deg,#17283e,#111e30);
+ border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px
+}
 .field{display:block;font-size:12px;color:#bdcce0;margin:14px 0}
-input,select{width:100%;margin-top:7px;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0c1929;color:var(--text);outline:none}
+input,select{
+ width:100%;margin-top:7px;padding:12px;border-radius:9px;
+ border:1px solid var(--line);background:#0c1929;color:var(--text);outline:none
+}
 input:focus,select:focus{border-color:var(--blue)}
-.btn{border:0;border-radius:9px;padding:12px 16px;font-size:12px;font-weight:800;background:linear-gradient(120deg,#b5d2ff,#7eaff8);color:#102039}
+.btn{
+ border:0;border-radius:9px;padding:12px 16px;font-size:12px;
+ font-weight:800;background:linear-gradient(120deg,#b5d2ff,#7eaff8);color:#102039
+}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.secondary{background:#253b56;color:#dceaff;border:1px solid #476486}
-.btn.danger{background:#512d39;color:#ffd9df;border:1px solid #824858}
 .btn.full{width:100%;margin-top:10px}
-.btn.google{background:#fff;color:#222;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;padding:14px}
+.btn.google{
+ background:#fff;color:#222;border:1px solid #ddd;display:flex;
+ align-items:center;justify-content:center;gap:12px;font-size:14px;padding:14px
+}
 .google-icon{width:19px;height:19px}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .tabs{display:flex;gap:7px;margin:18px 0}
-.tab{background:#17283d;color:var(--muted);border:1px solid var(--line);padding:9px 13px;border-radius:8px;font-size:11px}
+.tab{
+ background:#17283d;color:var(--muted);border:1px solid var(--line);
+ padding:9px 13px;border-radius:8px;font-size:11px
+}
 .tab.active{background:#2a4668;color:#d8e8ff;border-color:#6385b0}
-.room{padding:15px;border:1px solid var(--line);border-radius:11px;background:#17273b;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0}
+.room{
+ padding:15px;border:1px solid var(--line);border-radius:11px;
+ background:#17273b;display:flex;justify-content:space-between;
+ align-items:center;gap:12px;margin:9px 0
+}
 .room strong{display:block;font-size:14px;margin-bottom:7px}
 .meta{font-size:10px;color:var(--muted)}
 .muted{font-size:12px;color:var(--muted)}
 .hidden{display:none!important}
 .badge{font-size:10px;padding:5px 8px;border-radius:6px;background:#263e5a;color:#bcd8ff}
-.member{display:flex;justify-content:space-between;align-items:center;padding:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#17273b;gap:10px}
+.member{
+ display:flex;justify-content:space-between;align-items:center;padding:13px;
+ border:1px solid var(--line);border-radius:10px;margin:8px 0;
+ background:#17273b;gap:10px
+}
 .member-left{display:flex;align-items:center;gap:10px}
-.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#2c4667;color:#d8e8ff;font-weight:800}
+.avatar{
+ width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+ background:#2c4667;color:#d8e8ff;font-weight:800
+}
 .ready{color:var(--green);font-size:11px;font-weight:800}
 .not-ready{color:#e4bd79;font-size:11px}
 .team{border:1px solid var(--line);border-radius:11px;padding:13px;background:#111e30;min-width:0}
 .team h3{display:flex;justify-content:space-between}
 .team-list{min-height:48px}
 .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.notice{border:1px solid #435e80;background:#1b304b;border-radius:10px;padding:13px;color:#c9defb;font-size:12px;line-height:1.7;margin:14px 0}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;transition:.2s;background:#e6f0ff;color:#14243a;padding:12px 17px;border-radius:10px;font-size:12px;font-weight:750;z-index:20;pointer-events:none;max-width:90%;text-align:center}
+.notice{
+ border:1px solid #435e80;background:#1b304b;border-radius:10px;
+ padding:13px;color:#c9defb;font-size:12px;line-height:1.7;margin:14px 0
+}
+.invite-box{
+ display:flex;gap:8px;margin:15px 0;padding:13px;
+ border:1px solid var(--line);border-radius:11px;background:#101e30
+}
+.invite-box input{margin:0;min-width:0;text-transform:uppercase}
+.invite-box button{white-space:nowrap}
+.code-display{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;padding:13px;border:1px dashed #6385b0;
+ border-radius:10px;background:#101e30;margin:14px 0
+}
+.code-value{font-size:20px;font-weight:900;letter-spacing:3px;color:#b9d5ff}
+.toast{
+ position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+ opacity:0;transition:.2s;background:#e6f0ff;color:#14243a;
+ padding:12px 17px;border-radius:10px;font-size:12px;font-weight:750;
+ z-index:20;pointer-events:none;max-width:90%;text-align:center
+}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-dialog{width:min(420px,92%);border:1px solid #496383;border-radius:16px;background:#14243a;color:var(--text);padding:24px}
+dialog{
+ width:min(420px,92%);border:1px solid #496383;border-radius:16px;
+ background:#14243a;color:var(--text);padding:24px
+}
 dialog::backdrop{background:#050b15cc;backdrop-filter:blur(4px)}
 dialog h2{margin-top:8px}
 dialog button.close{float:right;background:none;border:0;color:white;font-size:24px}
 footer{text-align:center;padding:45px 0 25px;color:#7389a4;font-size:10px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.team-grid{grid-template-columns:1fr}.room{align-items:flex-start}.room .btn{padding:9px}.hero{padding-top:15px}}
+@media(max-width:760px){
+ .grid{grid-template-columns:1fr}
+ .team-grid{grid-template-columns:1fr}
+ .room{align-items:flex-start}
+ .room .btn{padding:9px}
+ .hero{padding-top:15px}
+ .invite-box{flex-direction:column}
+}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">NATION <span>WAR</span></div>
-<button id="account">로그인</button>
+ <div class="logo">NATION <span>WAR</span></div>
+ <button id="account">로그인</button>
 </header>
 
 <main>
 <section class="hero" id="home">
-<div class="eyebrow">ONLINE STRATEGY WARFARE</div>
-<h1>국가를 세우고,<br>세계를 지배하라.</h1>
-<p>동료를 모으고 팀을 구성하세요. 준비가 끝나면 전쟁이 시작됩니다.</p>
+ <div class="eyebrow">ONLINE STRATEGY WARFARE</div>
+ <h1>국가를 세우고,<br>세계를 지배하라.</h1>
+ <p>동료를 모으고 팀을 구성하세요. 준비가 끝나면 전쟁이 시작됩니다.</p>
 </section>
 
 <section id="lobby" class="grid">
-<div class="panel">
-<div class="row between">
-<div><div class="eyebrow">BATTLE ROOMS</div><h2>작전실 목록</h2></div>
-<button class="btn secondary" id="refresh">새로고침 ↻</button>
-</div>
-<div class="tabs">
-<button class="tab active" data-filter="all">전체</button>
-<button class="tab" data-filter="normal">일반전</button>
-<button class="tab" data-filter="ranked">랭크전</button>
-</div>
-<div id="roomList"></div>
-<div id="empty" class="muted">작전실을 불러오는 중...</div>
-</div>
+ <div class="panel">
+  <div class="row between">
+   <div><div class="eyebrow">BATTLE ROOMS</div><h2>작전실 목록</h2></div>
+   <button class="btn secondary" id="refresh">새로고침 ↻</button>
+  </div>
 
-<div>
-<div class="panel">
-<div class="eyebrow">CREATE ROOM</div>
-<h2>작전실 만들기</h2>
-<label class="field">작전실 이름<input id="roomName" maxlength="24" placeholder="예: 주말 국가전"></label>
-<label class="field">게임 유형<select id="roomType"><option value="normal">일반전</option><option value="ranked">랭크전</option></select></label>
-<label class="field">게임 모드<select id="roomMode">
-<option>1대1</option><option>2대2</option><option>3대3</option><option>4대4</option><option>5대5</option><option>1대1대1</option><option>2대2대2</option>
-</select></label>
-<button class="btn full" id="create">작전실 생성하기</button>
-</div>
-<div class="panel">
-<div class="eyebrow">BATTLE RULES</div>
-<h3>기본 전쟁 규칙</h3>
-<p class="muted">• 게임 시작 3분 후 공격 가능<br>• 워커 1명당 초당 1원 생산<br>• 전투는 5개 항목으로 판정<br>• 영토를 모두 잃으면 국가 멸망</p>
-</div>
-</div>
+  <div class="invite-box">
+   <input id="inviteCodeInput" maxlength="12" placeholder="초대코드 입력" autocomplete="off">
+   <button class="btn" id="inviteJoinBtn">코드로 입장</button>
+  </div>
+
+  <div class="muted">초대코드를 입력하면 해당 작전실로 바로 이동합니다.</div>
+
+  <div class="tabs">
+   <button class="tab active" data-filter="all">전체</button>
+   <button class="tab" data-filter="normal">일반전</button>
+   <button class="tab" data-filter="ranked">랭크전</button>
+  </div>
+  <div id="roomList"></div>
+  <div id="empty" class="muted">작전실을 불러오는 중...</div>
+ </div>
+
+ <div>
+  <div class="panel">
+   <div class="eyebrow">CREATE ROOM</div>
+   <h2>작전실 만들기</h2>
+   <label class="field">작전실 이름
+    <input id="roomName" maxlength="24" placeholder="예: 주말 국가전">
+   </label>
+   <label class="field">게임 유형
+    <select id="roomType">
+     <option value="normal">일반전</option>
+     <option value="ranked">랭크전</option>
+    </select>
+   </label>
+   <label class="field">게임 모드
+    <select id="roomMode">
+     <option>1대1</option><option>2대2</option><option>3대3</option>
+     <option>4대4</option><option>5대5</option>
+     <option>1대1대1</option><option>2대2대2</option>
+    </select>
+   </label>
+   <button class="btn full" id="create">작전실 생성하기</button>
+  </div>
+
+  <div class="panel">
+   <div class="eyebrow">BATTLE RULES</div>
+   <h3>기본 전쟁 규칙</h3>
+   <p class="muted">
+    • 게임 시작 3분 후 공격 가능<br>
+    • 워커 1명당 초당 1원 생산<br>
+    • 전투는 5개 항목으로 판정<br>
+    • 영토를 모두 잃으면 국가 멸망
+   </p>
+  </div>
+ </div>
 </section>
 
 <section id="waiting" class="hidden">
-<div class="panel">
-<div class="row between">
-<div><div class="eyebrow">BATTLE WAITING ROOM</div><h2 id="waitingTitle">작전실</h2></div>
-<button class="btn secondary" id="backLobby">로비로</button>
-</div>
-<div class="notice" id="roomInfo"></div>
-<div class="row between">
-<h3>참가자 목록</h3>
-<span class="badge" id="playerCount">0명</span>
-</div>
-<div id="members"></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-<h3>팀 배정</h3>
-<p class="muted">원하는 팀을 선택하세요. 팀을 바꾸면 준비 상태가 해제됩니다.</p>
-<div class="team-grid" id="teams"></div>
-<div class="notice" id="waitingMessage">참가자들이 준비할 때까지 기다려 주세요.</div>
-<div class="row">
-<button class="btn" id="readyButton">준비 완료</button>
-<button class="btn secondary hidden" id="startButton">게임 시작</button>
-</div>
-</div>
+ <div class="panel">
+  <div class="row between">
+   <div><div class="eyebrow">BATTLE WAITING ROOM</div><h2 id="waitingTitle">작전실</h2></div>
+   <button class="btn secondary" id="backLobby">방 나가기</button>
+  </div>
+  <div class="notice" id="roomInfo"></div>
+  <div class="code-display">
+   <div>
+    <div class="muted">작전실 초대코드</div>
+    <div class="code-value" id="roomCode">------</div>
+   </div>
+   <button class="btn secondary" id="copyRoomCode">코드 복사</button>
+  </div>
+  <div class="row between">
+   <h3>참가자 목록</h3>
+   <span class="badge" id="playerCount">0명</span>
+  </div>
+  <div id="members"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3>팀 배정</h3>
+  <p class="muted">원하는 팀을 선택하세요. 팀을 바꾸면 준비 상태가 해제됩니다.</p>
+  <div class="team-grid" id="teams"></div>
+  <div class="notice" id="waitingMessage">참가자들이 준비할 때까지 기다려 주세요.</div>
+  <div class="row">
+   <button class="btn" id="readyButton">준비 완료</button>
+   <button class="btn secondary hidden" id="startButton">게임 시작</button>
+  </div>
+ </div>
 </section>
 
 <section id="game" class="hidden">
-<div class="panel">
-<div class="eyebrow">WAR HAS BEGUN</div>
-<h1>전쟁이 시작되었습니다.</h1>
-<p>작전실 참가자들이 게임에 입장했습니다. 실제 전투·경제 시스템은 다음 개발 단계에서 연결됩니다.</p>
-<div class="notice" id="gameInfo"></div>
-<button class="btn secondary" id="gameBack">로비로 돌아가기</button>
-</div>
+ <div class="panel">
+  <div class="eyebrow">WAR HAS BEGUN</div>
+  <h1>전쟁이 시작되었습니다.</h1>
+  <p>작전실 참가자들이 게임에 입장했습니다. 실제 전투·경제 시스템은 다음 개발 단계에서 연결됩니다.</p>
+  <div class="notice" id="gameInfo"></div>
+  <button class="btn secondary" id="gameBack">게임 나가기</button>
+ </div>
 </section>
 
 <footer>NATION WAR · ONLINE PRE-ALPHA</footer>
 </main>
 
 <dialog id="authDialog">
-<button type="button" class="close" id="authClose">×</button>
-<div class="eyebrow">COMMANDER ACCOUNT</div>
-<h2>사령관 로그인</h2>
-<p class="muted">Google 계정으로 간편하게 로그인하세요.</p>
-<button class="btn google full" id="googleLogin">
-<svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
-<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 38.06 46.98 31.92 46.98 24.55z"/>
-<path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/>
-<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-</svg>
-Google 계정으로 로그인
-</button>
-<p class="muted" style="text-align:center;margin-top:16px">로그인하면 NATION WAR 이용약관에 동의한 것으로 간주됩니다.</p>
+ <button type="button" class="close" id="authClose">×</button>
+ <div class="eyebrow">COMMANDER ACCOUNT</div>
+ <h2>사령관 로그인</h2>
+ <p class="muted">Google 계정으로 간편하게 로그인하세요.</p>
+ <button class="btn google full" id="googleLogin">
+  <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+   <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+   <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 38.06 46.98 31.92 46.98 24.55z"/>
+   <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/>
+   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+  </svg>
+  Google 계정으로 로그인
+ </button>
+ <p class="muted" style="text-align:center;margin-top:16px">로그인하면 NATION WAR 이용약관에 동의한 것으로 간주됩니다.</p>
 </dialog>
 
-<dialog id="profileDialog">
-<button type="button" class="close" id="profileClose">×</button>
-<div class="eyebrow">COMMANDER PROFILE</div>
-<h2>내 프로필</h2>
-<p class="muted">게임에서 표시될 닉네임을 설정하세요.</p>
-<label class="field">닉네임
-<input id="nicknameInput" maxlength="12" minlength="2" autocomplete="off" placeholder="2~12자">
-</label>
-<div class="notice" id="nicknameStatus">닉네임 변경 가능 여부를 확인하고 있습니다.</div>
-<p class="muted">한글·영문·숫자·밑줄(_)만 사용할 수 있습니다. 닉네임은 30일에 한 번 변경할 수 있습니다.</p>
-<button class="btn full" id="saveNickname">닉네임 저장</button>
-<button class="btn danger full" id="logoutButton">로그아웃</button>
-</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -194,587 +284,655 @@ const $=s=>document.querySelector(s);
 const cap={"1대1":2,"2대2":4,"3대3":6,"4대4":8,"5대5":10,"1대1대1":3,"2대2대2":6};
 const teamLimit={"1대1":1,"2대2":2,"3대3":3,"4대4":4,"5대5":5,"1대1대1":1,"2대2대2":2};
 
-let db,user=null,profile=null,rooms=[],currentRoom=null,roomMembers=[],filter="all",channel=null,toastTimer;
+let db,user=null,profile=null,rooms=[],currentRoom=null;
+let roomMembers=[],filter="all",channel=null,toastTimer;
 
 function toast(msg){
-$("#toast").textContent=msg;
-$("#toast").classList.add("show");
-clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2600);
+ $("#toast").textContent=msg;
+ $("#toast").classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2600);
 }
 
 function escapeText(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function showPage(page){
-$("#lobby").classList.toggle("hidden",page!=="lobby");
-$("#waiting").classList.toggle("hidden",page!=="waiting");
-$("#game").classList.toggle("hidden",page!=="game");
-window.scrollTo({top:0,behavior:"smooth"});
+ $("#lobby").classList.toggle("hidden",page!=="lobby");
+ $("#waiting").classList.toggle("hidden",page!=="waiting");
+ $("#game").classList.toggle("hidden",page!=="game");
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function askLogin(){
-$("#authDialog").showModal();
+ $("#authDialog").showModal();
 }
 
 async function loginWithGoogle(){
-const button=$("#googleLogin");
-button.disabled=true;
-button.textContent="Google 로그인으로 이동 중...";
-
-try{
-const {error}=await db.auth.signInWithOAuth({
-provider:"google",
-options:{
-redirectTo:REDIRECT_URL
-}
-});
-if(error)throw error;
-}catch(err){
-toast("Google 로그인 실패: "+err.message);
-button.disabled=false;
-button.innerHTML=`<svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 38.06 46.98 31.92 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google 계정으로 로그인`;
-}
+ const button=$("#googleLogin");
+ button.disabled=true;
+ button.textContent="Google 로그인으로 이동 중...";
+ try{
+  const {error}=await db.auth.signInWithOAuth({
+   provider:"google",
+   options:{redirectTo:REDIRECT_URL}
+  });
+  if(error)throw error;
+ }catch(err){
+  toast("Google 로그인 실패: "+err.message);
+  button.disabled=false;
+  button.textContent="Google 계정으로 로그인";
+ }
 }
 
 async function loadProfile(){
-if(!user){profile=null;return;}
+ if(!user){profile=null;return;}
+ const {data,error}=await db.from("profiles")
+  .select("id,nickname")
+  .eq("id",user.id)
+  .maybeSingle();
 
-const {data,error}=await db.from("profiles")
-.select("id,nickname,nickname_changed_at")
-.eq("id",user.id)
-.maybeSingle();
+ if(error)throw error;
 
-if(error)throw error;
+ if(data){
+  profile=data;
+  return;
+ }
 
-if(data){
-profile=data;
-return;
-}
+ const metadata=user.user_metadata||{};
+ const nickname=metadata.full_name||metadata.name||user.email?.split("@")[0]||"사령관";
 
-const metadata=user.user_metadata||{};
-const nickname=(metadata.full_name||metadata.name||user.email?.split("@")[0]||"사령관").trim();
+ const {data:created,error:createError}=await db.from("profiles")
+  .upsert({id:user.id,nickname:nickname.slice(0,12)},{onConflict:"id"})
+  .select("id,nickname")
+  .single();
 
-const {data:created,error:createError}=await db.from("profiles")
-.upsert({id:user.id,nickname:nickname.slice(0,12)},{onConflict:"id"})
-.select("id,nickname,nickname_changed_at")
-.single();
-
-if(createError)throw createError;
-profile=created;
+ if(createError)throw createError;
+ profile=created;
 }
 
 function updateAccount(){
-$("#account").textContent=user?(profile?.nickname||"사령관")+" · 프로필":"로그인";
-}
-
-function nicknameCooldown(){
-if(!profile?.nickname_changed_at)return {available:true,remaining:0};
-const next=new Date(profile.nickname_changed_at).getTime()+30*24*60*60*1000;
-const remaining=Math.max(0,next-Date.now());
-return {available:remaining===0,remaining,next};
-}
-
-function formatRemaining(ms){
-const totalMinutes=Math.ceil(ms/60000);
-const days=Math.floor(totalMinutes/1440);
-const hours=Math.floor((totalMinutes%1440)/60);
-const minutes=totalMinutes%60;
-if(days>0)return `${days}일 ${hours}시간 후`;
-if(hours>0)return `${hours}시간 ${minutes}분 후`;
-return `${minutes}분 후`;
-}
-
-function renderProfileDialog(){
-if(!user||!profile)return;
-$("#nicknameInput").value=profile.nickname||"";
-const cooldown=nicknameCooldown();
-const status=$("#nicknameStatus");
-const save=$("#saveNickname");
-if(cooldown.available){
-status.textContent=profile.nickname_changed_at
-?"닉네임을 변경할 수 있습니다."
-:"첫 닉네임을 설정할 수 있습니다.";
-save.disabled=false;
-save.textContent="닉네임 저장";
-}else{
-status.textContent=`다음 변경 가능: ${new Date(cooldown.next).toLocaleString("ko-KR")} · ${formatRemaining(cooldown.remaining)}`;
-save.disabled=true;
-save.textContent="30일 대기 중";
-}
-}
-
-async function openProfile(){
-if(!user){askLogin();return;}
-renderProfileDialog();
-$("#profileDialog").showModal();
-}
-
-async function saveNickname(){
-if(!user||!profile)return;
-const nickname=$("#nicknameInput").value.trim();
-if(nickname===profile.nickname){
-toast("현재 사용 중인 닉네임입니다.");
-return;
-}
-const button=$("#saveNickname");
-button.disabled=true;
-try{
-const {error}=await db.rpc("change_nickname",{p_nickname:nickname});
-if(error)throw error;
-await loadProfile();
-updateAccount();
-renderProfileDialog();
-await loadRooms();
-if(currentRoom)await refreshWaitingRoom();
-toast("닉네임이 변경되었습니다!");
-}catch(err){
-toast(err.message||"닉네임 변경에 실패했습니다.");
-renderProfileDialog();
-}
+ $("#account").textContent=user
+  ?(profile?.nickname||"사령관")+" · 로그아웃"
+  :"로그인";
 }
 
 async function authChanged(session){
-user=session?.user||null;
-await loadProfile();
-updateAccount();
-await loadRooms();
-if(!user){
-currentRoom=null;
-showPage("lobby");
-}
+ user=session?.user||null;
+ await loadProfile();
+ updateAccount();
+ await loadRooms();
+
+ if(!user){
+  currentRoom=null;
+  if(channel){await db.removeChannel(channel);channel=null;}
+  showPage("lobby");
+ }
 }
 
 async function loadRooms(){
-if(!user){rooms=[];renderRooms();return;}
+ if(!user){
+  rooms=[];
+  renderRooms();
+  return;
+ }
 
-const {data,error}=await db.from("rooms")
-.select("id,code,name,game_type,mode,host_id,status,max_players,created_at")
-.in("status",["waiting","playing"])
-.order("created_at",{ascending:false})
-.limit(60);
+ const {data,error}=await db.from("rooms")
+  .select("id,code,name,game_type,mode,host_id,status,max_players,created_at")
+  .in("status",["waiting","playing"])
+  .order("created_at",{ascending:false})
+  .limit(60);
 
-if(error)throw error;
+ if(error)throw error;
 
-const ids=(data||[]).map(r=>r.id);
-let members=[],profiles=[];
+ const ids=(data||[]).map(r=>r.id);
+ let members=[],profiles=[];
 
-if(ids.length){
-const m=await db.from("room_members")
-.select("room_id,user_id,team_no,is_ready")
-.in("room_id",ids);
+ if(ids.length){
+  const m=await db.from("room_members")
+   .select("room_id,user_id,team_no,is_ready")
+   .in("room_id",ids);
 
-if(m.error)throw m.error;
-members=m.data||[];
+  if(m.error)throw m.error;
+  members=m.data||[];
 
-const pids=[...new Set(members.map(m=>m.user_id))];
+  const pids=[...new Set(members.map(m=>m.user_id))];
 
-if(pids.length){
-const p=await db.from("profiles")
-.select("id,nickname")
-.in("id",pids);
+  if(pids.length){
+   const p=await db.from("profiles")
+    .select("id,nickname")
+    .in("id",pids);
 
-if(p.error)throw p.error;
-profiles=p.data||[];
-}
-}
+   if(p.error)throw p.error;
+   profiles=p.data||[];
+  }
+ }
 
-const names=new Map(profiles.map(p=>[p.id,p.nickname]));
+ const names=new Map(profiles.map(p=>[p.id,p.nickname]));
 
-rooms=(data||[]).map(r=>({
-...r,
-members:members.filter(m=>m.room_id===r.id).map(m=>({...m,nickname:names.get(m.user_id)||"사령관"}))
-}));
+ rooms=(data||[]).map(r=>({
+  ...r,
+  members:members.filter(m=>m.room_id===r.id).map(m=>({
+   ...m,nickname:names.get(m.user_id)||"사령관"
+  }))
+ }));
 
-renderRooms();
+ renderRooms();
 }
 
 function renderRooms(){
-const list=$("#roomList");
-list.replaceChildren();
+ const list=$("#roomList");
+ list.replaceChildren();
 
-const visible=rooms.filter(r=>filter==="all"||r.game_type===filter);
+ const visible=rooms.filter(r=>filter==="all"||r.game_type===filter);
 
-$("#empty").textContent=!user
-?"로그인하면 온라인 작전실을 확인할 수 있습니다."
-:visible.length?"":"아직 작전실이 없습니다. 첫 작전실을 만들어 보세요!";
+ $("#empty").textContent=!user
+  ?"로그인하면 온라인 작전실을 확인할 수 있습니다."
+  :visible.length?"":"아직 작전실이 없습니다. 첫 작전실을 만들어 보세요!";
 
-visible.forEach(r=>{
-const card=document.createElement("div");
-card.className="room";
+ visible.forEach(r=>{
+  const card=document.createElement("div");
+  card.className="room";
 
-const info=document.createElement("div");
-info.innerHTML=`<strong>${escapeText(r.name)}</strong><div class="meta">${r.game_type==="ranked"?"랭크전":"일반전"} · ${escapeText(r.mode)} · ${r.members.length}/${r.max_players}명</div>`;
+  const info=document.createElement("div");
+  info.innerHTML=`<strong>${escapeText(r.name)}</strong>
+   <div class="meta">${r.game_type==="ranked"?"랭크전":"일반전"} ·
+   ${escapeText(r.mode)} · ${r.members.length}/${r.max_players}명</div>`;
 
-const btn=document.createElement("button");
-btn.className="btn secondary";
-btn.textContent=r.status==="playing"?"게임 진행 중":"참가";
-btn.disabled=r.status!=="waiting"&&!r.members.some(m=>m.user_id===user?.id);
-btn.onclick=()=>enterRoom(r);
+  const btn=document.createElement("button");
+  btn.className="btn secondary";
+  btn.textContent=r.status==="playing"?"게임 진행 중":"참가";
+  btn.disabled=r.status!=="waiting"&&!r.members.some(m=>m.user_id===user?.id);
+  btn.onclick=()=>enterRoom(r);
 
-card.append(info,btn);
-list.append(card);
-});
+  card.append(info,btn);
+  list.append(card);
+ });
+}
+
+function makeRoomCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const bytes=new Uint8Array(6);
+ crypto.getRandomValues(bytes);
+ return [...bytes].map(b=>chars[b%chars.length]).join("");
 }
 
 async function createRoom(){
-if(!user){askLogin();toast("먼저 로그인하세요.");return;}
+ if(!user){askLogin();toast("먼저 로그인하세요.");return;}
 
-const name=$("#roomName").value.trim()||"이름 없는 작전실";
-const type=$("#roomType").value;
-const mode=$("#roomMode").value;
+ const name=$("#roomName").value.trim()||"이름 없는 작전실";
+ const type=$("#roomType").value;
+ const mode=$("#roomMode").value;
 
-if(type==="ranked"&&!["1대1","5대5"].includes(mode)){
-toast("랭크전은 1대1 또는 5대5만 가능합니다.");
-return;
+ if(type==="ranked"&&!["1대1","5대5"].includes(mode)){
+  toast("랭크전은 1대1 또는 5대5만 가능합니다.");
+  return;
+ }
+
+ const button=$("#create");
+ button.disabled=true;
+
+ try{
+  const code=makeRoomCode();
+
+  const {data:room,error}=await db.from("rooms").insert({
+   code,name,game_type:type,mode,host_id:user.id,
+   max_players:cap[mode],status:"waiting"
+  }).select().single();
+
+  if(error)throw error;
+
+  const {error:joinError}=await db.from("room_members").insert({
+   room_id:room.id,user_id:user.id,team_no:1,is_ready:false
+  });
+
+  if(joinError){
+   await db.from("rooms").delete().eq("id",room.id);
+   throw joinError;
+  }
+
+  $("#roomName").value="";
+  toast("작전실을 만들었습니다.");
+  await loadRooms();
+  await enterRoom(room);
+
+ }catch(err){
+  toast("생성 실패: "+err.message);
+ }finally{
+  button.disabled=false;
+ }
 }
 
-const button=$("#create");
-button.disabled=true;
+async function joinByCode(){
+ if(!user){askLogin();toast("먼저 로그인하세요.");return;}
 
-try{
-const code=Math.random().toString(36).slice(2,8).toUpperCase();
+ const input=$("#inviteCodeInput");
+ const button=$("#inviteJoinBtn");
+ const code=input.value.trim().toUpperCase();
 
-const {data:room,error}=await db.from("rooms").insert({
-code,name,game_type:type,mode,host_id:user.id,max_players:cap[mode],status:"waiting"
-}).select().single();
+ if(!code){
+  toast("초대코드를 입력해 주세요.");
+  input.focus();
+  return;
+ }
 
-if(error)throw error;
+ button.disabled=true;
+ button.textContent="입장 중...";
 
-const {error:joinError}=await db.from("room_members").insert({
-room_id:room.id,user_id:user.id,team_no:1,is_ready:false
-});
+ try{
+  const {data:room,error}=await db.from("rooms")
+   .select("id,code,name,game_type,mode,host_id,status,max_players,created_at")
+   .eq("code",code)
+   .maybeSingle();
 
-if(joinError)throw joinError;
+  if(error)throw error;
+  if(!room)throw new Error("해당 초대코드의 작전실을 찾을 수 없습니다.");
 
-$("#roomName").value="";
-toast("작전실을 만들었습니다.");
-await loadRooms();
-await enterRoom(room);
+  if(room.status!=="waiting"){
+   throw new Error("이미 시작되었거나 입장할 수 없는 작전실입니다.");
+  }
 
-}catch(err){
-toast("생성 실패: "+err.message);
-}finally{
-button.disabled=false;
-}
+  await enterRoom(room);
+  input.value="";
+
+ }catch(err){
+  toast("입장 실패: "+err.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="코드로 입장";
+ }
 }
 
 async function enterRoom(room){
-if(!user){askLogin();return;}
+ if(!user){askLogin();return;}
 
-if(room.status==="playing"&&!room.members?.some(m=>m.user_id===user.id)){
-toast("이미 시작된 게임입니다.");
-return;
+ try{
+  const {data:member,error}=await db.from("room_members")
+   .select("user_id")
+   .eq("room_id",room.id)
+   .eq("user_id",user.id)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(room.status==="playing"&&!member){
+   throw new Error("이미 시작된 게임입니다.");
+  }
+
+  if(!member){
+   const {error:joinError}=await db.rpc("join_room",{
+    p_code:room.code
+   });
+   if(joinError)throw joinError;
+  }
+
+  currentRoom=room;
+  await refreshWaitingRoom();
+  showPage(room.status==="playing"?"game":"waiting");
+  subscribeRoom();
+
+ }catch(err){
+  toast("참가할 수 없습니다: "+err.message);
+ }
 }
 
-try{
-let {data:member,error}=await db.from("room_members")
-.select("user_id")
-.eq("room_id",room.id)
-.eq("user_id",user.id)
-.maybeSingle();
+async function leaveRoom(button){
+ if(!currentRoom)return;
 
-if(error)throw error;
+ button.disabled=true;
 
-if(!member){
-const {error:joinError}=await db.rpc("join_room",{p_code:room.code});
-if(joinError)throw joinError;
-}
+ try{
+  const roomId=currentRoom.id;
 
-currentRoom=room;
-await refreshWaitingRoom();
-showPage(room.status==="playing"?"game":"waiting");
-subscribeRoom();
+  const {error}=await db.rpc("leave_room",{
+   p_room_id:roomId
+  });
 
-}catch(err){
-toast("참가할 수 없습니다: "+err.message);
-}
+  if(error)throw error;
+
+  if(channel){
+   await db.removeChannel(channel);
+   channel=null;
+  }
+
+  currentRoom=null;
+  roomMembers=[];
+
+  showPage("lobby");
+  await loadRooms();
+  toast("작전실에서 나왔습니다.");
+
+ }catch(err){
+  toast("방 나가기 실패: "+err.message);
+ }finally{
+  button.disabled=false;
+ }
 }
 
 async function refreshWaitingRoom(){
-if(!currentRoom)return;
+ if(!currentRoom)return;
 
-const {data:room,error}=await db.from("rooms")
-.select("*")
-.eq("id",currentRoom.id)
-.single();
+ const {data:room,error}=await db.from("rooms")
+  .select("*")
+  .eq("id",currentRoom.id)
+  .maybeSingle();
 
-if(error)throw error;
-currentRoom=room;
+ if(error)throw error;
 
-const {data:members,error:memberError}=await db.from("room_members")
-.select("room_id,user_id,team_no,is_ready")
-.eq("room_id",room.id);
+ if(!room){
+  if(channel){await db.removeChannel(channel);channel=null;}
+  currentRoom=null;
+  roomMembers=[];
+  showPage("lobby");
+  await loadRooms();
+  toast("작전실이 삭제되었습니다.");
+  return;
+ }
 
-if(memberError)throw memberError;
+ currentRoom=room;
 
-const ids=(members||[]).map(m=>m.user_id);
-let profiles=[];
+ const {data:members,error:memberError}=await db.from("room_members")
+  .select("room_id,user_id,team_no,is_ready")
+  .eq("room_id",room.id);
 
-if(ids.length){
-const p=await db.from("profiles")
-.select("id,nickname")
-.in("id",ids);
+ if(memberError)throw memberError;
 
-if(p.error)throw p.error;
-profiles=p.data||[];
-}
+ const ids=(members||[]).map(m=>m.user_id);
+ let profiles=[];
 
-const nameMap=new Map(profiles.map(p=>[p.id,p.nickname]));
+ if(ids.length){
+  const p=await db.from("profiles")
+   .select("id,nickname")
+   .in("id",ids);
 
-roomMembers=(members||[]).map(m=>({
-...m,nickname:nameMap.get(m.user_id)||"사령관"
-}));
+  if(p.error)throw p.error;
+  profiles=p.data||[];
+ }
 
-renderWaitingRoom();
+ const nameMap=new Map(profiles.map(p=>[p.id,p.nickname]));
 
-if(room.status==="playing"){
-$("#gameInfo").textContent=`${room.name} · ${room.mode} · ${roomMembers.length}명 참가`;
-showPage("game");
-}
+ roomMembers=(members||[]).map(m=>({
+  ...m,nickname:nameMap.get(m.user_id)||"사령관"
+ }));
+
+ renderWaitingRoom();
+
+ if(room.status==="playing"){
+  $("#gameInfo").textContent=`${room.name} · ${room.mode} · ${roomMembers.length}명 참가`;
+  showPage("game");
+ }
 }
 
 function teamCount(teamNo){
-return roomMembers.filter(m=>m.team_no===teamNo).length;
+ return roomMembers.filter(m=>m.team_no===teamNo).length;
 }
 
 function renderWaitingRoom(){
-const room=currentRoom;
+ const room=currentRoom;
 
-$("#waitingTitle").textContent=room.name;
-$("#roomInfo").textContent=`${room.game_type==="ranked"?"랭크전":"일반전"} · ${room.mode} · 초대 코드 ${room.code} · 방장 ${room.host_id===user.id?"나":"다른 사령관"}`;
-$("#playerCount").textContent=`${roomMembers.length}/${room.max_players}명`;
+ $("#waitingTitle").textContent=room.name;
+ $("#roomInfo").textContent=
+  `${room.game_type==="ranked"?"랭크전":"일반전"} · ${room.mode} · 방장 ${room.host_id===user.id?"나":"다른 사령관"}`;
+ $("#roomCode").textContent=room.code;
+ $("#playerCount").textContent=`${roomMembers.length}/${room.max_players}명`;
 
-const membersEl=$("#members");
-membersEl.replaceChildren();
+ const membersEl=$("#members");
+ membersEl.replaceChildren();
 
-roomMembers.forEach(m=>{
-const div=document.createElement("div");
-div.className="member";
+ roomMembers.forEach(m=>{
+  const div=document.createElement("div");
+  div.className="member";
 
-const left=document.createElement("div");
-left.className="member-left";
+  const left=document.createElement("div");
+  left.className="member-left";
 
-const avatar=document.createElement("div");
-avatar.className="avatar";
-avatar.textContent=m.nickname.slice(0,1);
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(m.nickname||"사령관").slice(0,1);
 
-const name=document.createElement("strong");
-name.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
+  const name=document.createElement("strong");
+  name.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
 
-left.append(avatar,name);
+  left.append(avatar,name);
 
-const right=document.createElement("div");
-right.className=m.is_ready?"ready":"not-ready";
-right.textContent=m.is_ready?"준비 완료":"준비 중";
+  const right=document.createElement("div");
+  right.className=m.is_ready?"ready":"not-ready";
+  right.textContent=m.is_ready?"준비 완료":"준비 중";
 
-div.append(left,right);
-membersEl.append(div);
-});
+  div.append(left,right);
+  membersEl.append(div);
+ });
 
-const teamEl=$("#teams");
-teamEl.replaceChildren();
+ const teamEl=$("#teams");
+ teamEl.replaceChildren();
 
-const teamTotal=room.mode==="1대1대1"||room.mode==="2대2대2"?3:2;
-const maxPerTeam=teamLimit[room.mode]||5;
+ const teamTotal=room.mode==="1대1대1"||room.mode==="2대2대2"?3:2;
+ const maxPerTeam=teamLimit[room.mode]||5;
 
-for(let i=1;i<=teamTotal;i++){
-const section=document.createElement("div");
-section.className="team";
+ for(let i=1;i<=teamTotal;i++){
+  const section=document.createElement("div");
+  section.className="team";
 
-const title=document.createElement("h3");
-title.textContent=`${i}팀`;
+  const title=document.createElement("h3");
+  title.textContent=`${i}팀`;
 
-const count=document.createElement("span");
-count.className="muted";
-count.textContent=`${teamCount(i)}/${maxPerTeam}`;
-title.append(count);
+  const count=document.createElement("span");
+  count.className="muted";
+  count.textContent=`${teamCount(i)}/${maxPerTeam}`;
+  title.append(count);
 
-const list=document.createElement("div");
-list.className="team-list";
+  const list=document.createElement("div");
+  list.className="team-list";
 
-roomMembers.filter(m=>m.team_no===i).forEach(m=>{
-const line=document.createElement("div");
-line.className="muted";
-line.style.padding="5px 0";
-line.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
-list.append(line);
-});
+  roomMembers.filter(m=>m.team_no===i).forEach(m=>{
+   const line=document.createElement("div");
+   line.className="muted";
+   line.style.padding="5px 0";
+   line.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
+   list.append(line);
+  });
 
-const select=document.createElement("button");
-select.className="btn secondary full";
-select.textContent=roomMembers.find(m=>m.user_id===user.id)?.team_no===i?"현재 내 팀":"이 팀 선택";
-select.disabled=room.status!=="waiting"||roomMembers.find(m=>m.user_id===user.id)?.team_no===i||teamCount(i)>=maxPerTeam;
-select.onclick=()=>changeTeam(i);
+  const select=document.createElement("button");
+  select.className="btn secondary full";
+  select.textContent=roomMembers.find(m=>m.user_id===user.id)?.team_no===i
+   ?"현재 내 팀":"이 팀 선택";
+  select.disabled=room.status!=="waiting"||
+   roomMembers.find(m=>m.user_id===user.id)?.team_no===i||
+   teamCount(i)>=maxPerTeam;
+  select.onclick=()=>changeTeam(i);
 
-section.append(title,list,select);
-teamEl.append(section);
-}
+  section.append(title,list,select);
+  teamEl.append(section);
+ }
 
-const me=roomMembers.find(m=>m.user_id===user.id);
+ const me=roomMembers.find(m=>m.user_id===user.id);
 
-$("#readyButton").classList.toggle("hidden",room.status!=="waiting");
-$("#readyButton").textContent=me?.is_ready?"준비 취소":"준비 완료";
-$("#readyButton").disabled=!me;
+ $("#readyButton").classList.toggle("hidden",room.status!=="waiting");
+ $("#readyButton").textContent=me?.is_ready?"준비 취소":"준비 완료";
+ $("#readyButton").disabled=!me;
 
-const isHost=room.host_id===user.id;
-const allReady=roomMembers.length>=2&&roomMembers.every(m=>m.is_ready);
+ const isHost=room.host_id===user.id;
+ const allReady=roomMembers.length>=2&&roomMembers.every(m=>m.is_ready);
 
-$("#startButton").classList.toggle("hidden",!isHost||room.status!=="waiting");
-$("#startButton").disabled=!allReady;
+ $("#startButton").classList.toggle("hidden",!isHost||room.status!=="waiting");
+ $("#startButton").disabled=!allReady;
 
-$("#waitingMessage").textContent=room.status!=="waiting"
-?"게임이 시작되었습니다."
-:!isHost
-?"방장이 게임을 시작할 때까지 기다려 주세요."
-:allReady
-?"모든 참가자가 준비했습니다. 게임을 시작할 수 있습니다."
-:"모든 참가자가 준비해야 게임을 시작할 수 있습니다.";
+ $("#waitingMessage").textContent=room.status!=="waiting"
+  ?"게임이 시작되었습니다."
+  :!isHost
+   ?"방장이 게임을 시작할 때까지 기다려 주세요."
+   :allReady
+    ?"모든 참가자가 준비했습니다. 게임을 시작할 수 있습니다."
+    :"모든 참가자가 준비해야 게임을 시작할 수 있습니다.";
 }
 
 async function changeTeam(teamNo){
-try{
-const {error}=await db.rpc("set_room_team",{
-p_room_id:currentRoom.id,p_team_no:teamNo
-});
-if(error)throw error;
-await refreshWaitingRoom();
-toast(`${teamNo}팀으로 이동했습니다.`);
-}catch(err){
-toast(err.message);
-}
+ try{
+  const {error}=await db.rpc("set_room_team",{
+   p_room_id:currentRoom.id,p_team_no:teamNo
+  });
+  if(error)throw error;
+  await refreshWaitingRoom();
+  toast(`${teamNo}팀으로 이동했습니다.`);
+ }catch(err){
+  toast(err.message);
+ }
 }
 
 async function toggleReady(){
-const me=roomMembers.find(m=>m.user_id===user.id);
-if(!me)return;
+ const me=roomMembers.find(m=>m.user_id===user.id);
+ if(!me)return;
 
-try{
-const {error}=await db.rpc("set_room_ready",{
-p_room_id:currentRoom.id,p_ready:!me.is_ready
-});
-if(error)throw error;
-await refreshWaitingRoom();
-}catch(err){
-toast(err.message);
-}
+ try{
+  const {error}=await db.rpc("set_room_ready",{
+   p_room_id:currentRoom.id,p_ready:!me.is_ready
+  });
+  if(error)throw error;
+  await refreshWaitingRoom();
+ }catch(err){
+  toast(err.message);
+ }
 }
 
 async function startGame(){
-if(!currentRoom)return;
+ if(!currentRoom)return;
 
-const button=$("#startButton");
-button.disabled=true;
+ const button=$("#startButton");
+ button.disabled=true;
 
-try{
-const {error}=await db.rpc("start_room",{p_room_id:currentRoom.id});
-if(error)throw error;
-await refreshWaitingRoom();
-toast("전쟁이 시작되었습니다!");
-}catch(err){
-toast(err.message);
-button.disabled=false;
-}
+ try{
+  const {error}=await db.rpc("start_room",{
+   p_room_id:currentRoom.id
+  });
+  if(error)throw error;
+  await refreshWaitingRoom();
+  toast("전쟁이 시작되었습니다!");
+ }catch(err){
+  toast(err.message);
+  button.disabled=false;
+ }
 }
 
 function subscribeRoom(){
-if(channel)db.removeChannel(channel);
-if(!currentRoom)return;
+ if(channel){
+  db.removeChannel(channel);
+  channel=null;
+ }
+ if(!currentRoom)return;
 
-channel=db.channel("waiting-"+currentRoom.id)
-.on("postgres_changes",{
-event:"*",schema:"public",table:"room_members",filter:"room_id=eq."+currentRoom.id
-},()=>refreshWaitingRoom().catch(e=>console.error(e)))
-.on("postgres_changes",{
-event:"*",schema:"public",table:"rooms",filter:"id=eq."+currentRoom.id
-},()=>refreshWaitingRoom().catch(e=>console.error(e)))
-.subscribe();
+ const roomId=currentRoom.id;
+
+ channel=db.channel("waiting-"+roomId)
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"room_members",
+   filter:"room_id=eq."+roomId
+  },()=>refreshWaitingRoom().catch(e=>console.error(e)))
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"rooms",
+   filter:"id=eq."+roomId
+  },()=>refreshWaitingRoom().catch(e=>console.error(e)))
+  .subscribe();
 }
 
 $("#create").onclick=createRoom;
+$("#inviteJoinBtn").onclick=joinByCode;
+
+$("#inviteCodeInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")joinByCode();
+});
+
+$("#inviteCodeInput").addEventListener("input",e=>{
+ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+});
+
+$("#copyRoomCode").onclick=async()=>{
+ if(!currentRoom)return;
+ try{
+  await navigator.clipboard.writeText(currentRoom.code);
+  toast("초대코드를 복사했습니다.");
+ }catch{
+  toast("코드 복사에 실패했습니다. 코드를 직접 입력해 주세요.");
+ }
+};
 
 $("#refresh").onclick=()=>loadRooms()
-.then(()=>toast("목록을 갱신했습니다."))
-.catch(e=>toast(e.message));
+ .then(()=>toast("목록을 갱신했습니다."))
+ .catch(e=>toast(e.message));
 
-$("#account").onclick=()=>{
-if(user)openProfile();
-else askLogin();
+$("#account").onclick=async()=>{
+ if(user){
+  const {error}=await db.auth.signOut();
+  if(error)toast(error.message);
+  else toast("로그아웃했습니다.");
+ }else{
+  askLogin();
+ }
 };
 
 $("#googleLogin").onclick=loginWithGoogle;
 $("#authClose").onclick=()=>$("#authDialog").close();
-$("#profileClose").onclick=()=>$("#profileDialog").close();
-$("#saveNickname").onclick=saveNickname;
-
-$("#logoutButton").onclick=async()=>{
-const {error}=await db.auth.signOut();
-if(error)toast(error.message);
-else{
-$("#profileDialog").close();
-toast("로그아웃했습니다.");
-}
-};
 
 $("#readyButton").onclick=toggleReady;
 $("#startButton").onclick=startGame;
 
-$("#backLobby").onclick=()=>{
-if(channel){db.removeChannel(channel);channel=null;}
-currentRoom=null;
-showPage("lobby");
-loadRooms();
-};
+$("#backLobby").onclick=()=>leaveRoom($("#backLobby"));
+$("#gameBack").onclick=()=>leaveRoom($("#gameBack"));
 
-$("#gameBack").onclick=()=>{
-if(channel){db.removeChannel(channel);channel=null;}
-currentRoom=null;
-showPage("lobby");
-loadRooms();
-};
-
-document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
-document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
-filter=btn.dataset.filter;
-renderRooms();
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(b=>
+   b.classList.toggle("active",b===btn)
+  );
+  filter=btn.dataset.filter;
+  renderRooms();
+ };
 });
 
 $("#roomType").onchange=()=>{
-if($("#roomType").value==="ranked"&&!["1대1","5대5"].includes($("#roomMode").value)){
-$("#roomMode").value="1대1";
-}
-[...$("#roomMode").options].forEach(o=>{
-o.disabled=$("#roomType").value==="ranked"&&!["1대1","5대5"].includes(o.value);
-});
+ if($("#roomType").value==="ranked"&&
+  !["1대1","5대5"].includes($("#roomMode").value)){
+  $("#roomMode").value="1대1";
+ }
+
+ [...$("#roomMode").options].forEach(o=>{
+  o.disabled=$("#roomType").value==="ranked"&&
+   !["1대1","5대5"].includes(o.value);
+ });
 };
 
 async function init(){
-if(!window.supabase?.createClient){
-toast("Supabase 라이브러리를 불러오지 못했습니다.");
-return;
-}
+ if(!window.supabase?.createClient){
+  toast("Supabase 라이브러리를 불러오지 못했습니다.");
+  return;
+ }
 
-db=window.supabase.createClient(URL,KEY);
+ db=window.supabase.createClient(URL,KEY);
 
-const {data,error}=await db.auth.getSession();
-if(error)throw error;
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
 
-await authChanged(data.session);
+ await authChanged(data.session);
 
-db.auth.onAuthStateChange((_event,session)=>{
-queueMicrotask(()=>authChanged(session).catch(e=>toast(e.message)));
-});
+ db.auth.onAuthStateChange((_event,session)=>{
+  queueMicrotask(()=>authChanged(session).catch(e=>toast(e.message)));
+ });
 
-db.channel("room-list-live")
-.on("postgres_changes",{event:"*",schema:"public",table:"rooms"},()=>loadRooms().catch(console.error))
-.on("postgres_changes",{event:"*",schema:"public",table:"room_members"},()=>loadRooms().catch(console.error))
-.subscribe();
+ db.channel("room-list-live")
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"rooms"
+  },()=>loadRooms().catch(console.error))
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"room_members"
+  },()=>loadRooms().catch(console.error))
+  .subscribe();
 }
 
 init().catch(e=>{
-console.error(e);
-toast("연결 오류: "+e.message);
+ console.error(e);
+ toast("연결 오류: "+e.message);
 });
 })();
 </script>
