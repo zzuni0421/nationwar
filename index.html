@@ -33,6 +33,8 @@ input:focus,select:focus{border-color:var(--blue)}
 .btn.secondary{background:#253b56;color:#dceaff;border:1px solid #476486}
 .btn.danger{background:#512d39;color:#ffd9df;border:1px solid #824858}
 .btn.full{width:100%;margin-top:10px}
+.btn.google{background:#fff;color:#222;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;padding:14px}
+.google-icon{width:19px;height:19px}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .tabs{display:flex;gap:7px;margin:18px 0}
@@ -149,29 +151,36 @@ footer{text-align:center;padding:45px 0 25px;color:#7389a4;font-size:10px}
 </main>
 
 <dialog id="authDialog">
-<form id="authForm">
 <button type="button" class="close" id="authClose">×</button>
 <div class="eyebrow">COMMANDER ACCOUNT</div>
-<h2 id="authTitle">로그인</h2>
-<p class="muted" id="authDescription">사령관 계정으로 로그인하세요.</p>
-<label class="field hidden" id="nickField">닉네임<input id="authNick" maxlength="12" placeholder="2~12자"></label>
-<label class="field">이메일<input id="authEmail" type="email" required autocomplete="email"></label>
-<label class="field">비밀번호<input id="authPassword" type="password" minlength="6" required autocomplete="current-password"></label>
-<button class="btn full" id="authSubmit">로그인</button>
-<button type="button" class="btn secondary full" id="authSwitch">회원가입</button>
-</form>
+<h2>사령관 로그인</h2>
+<p class="muted">Google 계정으로 간편하게 로그인하세요.</p>
+<button class="btn google full" id="googleLogin">
+<svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 38.06 46.98 31.92 46.98 24.55z"/>
+<path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/>
+<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+</svg>
+Google 계정으로 로그인
+</button>
+<p class="muted" style="text-align:center;margin-top:16px">로그인하면 NATION WAR 이용약관에 동의한 것으로 간주됩니다.</p>
 </dialog>
 <div class="toast" id="toast"></div>
 
 <script>
 (()=>{
 "use strict";
+
 const URL="https://eqfehfyafsdqkczxpilw.supabase.co";
 const KEY="sb_publishable_0UaQadZ0fLJXTTth-kkPfg_v4URzApk";
+const REDIRECT_URL="https://zzuni0421.github.io/nationwar/";
+
 const $=s=>document.querySelector(s);
 const cap={"1대1":2,"2대2":4,"3대3":6,"4대4":8,"5대5":10,"1대1대1":3,"2대2대2":6};
 const teamLimit={"1대1":1,"2대2":2,"3대3":3,"4대4":4,"5대5":5,"1대1대1":1,"2대2대2":2};
-let db,user=null,profile=null,rooms=[],currentRoom=null,roomMembers=[],filter="all",authMode="login",channel=null,toastTimer;
+
+let db,user=null,profile=null,rooms=[],currentRoom=null,roomMembers=[],filter="all",channel=null,toastTimer;
 
 function toast(msg){
 $("#toast").textContent=msg;
@@ -179,278 +188,510 @@ $("#toast").classList.add("show");
 clearTimeout(toastTimer);
 toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2600);
 }
+
 function escapeText(value){
 return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
 function showPage(page){
 $("#lobby").classList.toggle("hidden",page!=="lobby");
 $("#waiting").classList.toggle("hidden",page!=="waiting");
 $("#game").classList.toggle("hidden",page!=="game");
 window.scrollTo({top:0,behavior:"smooth"});
 }
-function setAuthMode(mode){
-authMode=mode;
-$("#authTitle").textContent=mode==="login"?"사령관 로그인":"사령관 회원가입";
-$("#authDescription").textContent=mode==="login"?"계정에 로그인하세요.":"닉네임과 이메일로 계정을 만드세요.";
-$("#nickField").classList.toggle("hidden",mode!=="signup");
-$("#authNick").required=mode==="signup";
-$("#authSubmit").textContent=mode==="login"?"로그인":"회원가입";
-$("#authSwitch").textContent=mode==="login"?"계정이 없나요? 회원가입":"이미 계정이 있나요? 로그인";
-}
+
 function askLogin(){
-setAuthMode("login");
 $("#authDialog").showModal();
 }
-async function authSubmit(e){
-e.preventDefault();
-const email=$("#authEmail").value.trim(),password=$("#authPassword").value;
-const nickname=$("#authNick").value.trim();
-const button=$("#authSubmit");
-if(authMode==="signup"&&(nickname.length<2||nickname.length>12)){toast("닉네임은 2~12자로 입력하세요.");return;}
+
+async function loginWithGoogle(){
+const button=$("#googleLogin");
 button.disabled=true;
+button.textContent="Google 로그인으로 이동 중...";
+
 try{
-if(authMode==="signup"){
-const {data,error}=await db.auth.signUp({email,password,options:{data:{nickname}}});
-if(error)throw error;
-if(data.session){$("#authDialog").close();toast("회원가입 완료!");}
-else{toast("인증 메일을 확인한 뒤 로그인하세요.");setAuthMode("login");}
-}else{
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error)throw error;
-$("#authDialog").close();
-toast("로그인 완료!");
+const {error}=await db.auth.signInWithOAuth({
+provider:"google",
+options:{
+redirectTo:REDIRECT_URL
 }
-}catch(err){toast(err.message||"인증 오류가 발생했습니다.");}
-finally{button.disabled=false;}
+});
+if(error)throw error;
+}catch(err){
+toast("Google 로그인 실패: "+err.message);
+button.disabled=false;
+button.innerHTML=`<svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 38.06 46.98 31.92 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google 계정으로 로그인`;
 }
+}
+
 async function loadProfile(){
 if(!user){profile=null;return;}
-const {data,error}=await db.from("profiles").select("id,nickname").eq("id",user.id).maybeSingle();
+
+const {data,error}=await db.from("profiles")
+.select("id,nickname")
+.eq("id",user.id)
+.maybeSingle();
+
 if(error)throw error;
+
+if(data){
 profile=data;
+return;
 }
+
+const metadata=user.user_metadata||{};
+const nickname=metadata.full_name||metadata.name||user.email?.split("@")[0]||"사령관";
+
+const {data:created,error:createError}=await db.from("profiles")
+.upsert({id:user.id,nickname:nickname.slice(0,12)},{onConflict:"id"})
+.select("id,nickname")
+.single();
+
+if(createError)throw createError;
+profile=created;
+}
+
 function updateAccount(){
-$("#account").textContent=user?(profile?.nickname||"계정")+" · 로그아웃":"로그인";
+$("#account").textContent=user?(profile?.nickname||"사령관")+" · 로그아웃":"로그인";
 }
+
 async function authChanged(session){
 user=session?.user||null;
 await loadProfile();
 updateAccount();
 await loadRooms();
-if(!user){currentRoom=null;showPage("lobby");}
+if(!user){
+currentRoom=null;
+showPage("lobby");
 }
+}
+
 async function loadRooms(){
 if(!user){rooms=[];renderRooms();return;}
-const {data,error}=await db.from("rooms").select("id,code,name,game_type,mode,host_id,status,max_players,created_at").in("status",["waiting","playing"]).order("created_at",{ascending:false}).limit(60);
+
+const {data,error}=await db.from("rooms")
+.select("id,code,name,game_type,mode,host_id,status,max_players,created_at")
+.in("status",["waiting","playing"])
+.order("created_at",{ascending:false})
+.limit(60);
+
 if(error)throw error;
+
 const ids=(data||[]).map(r=>r.id);
 let members=[],profiles=[];
+
 if(ids.length){
-const m=await db.from("room_members").select("room_id,user_id,team_no,is_ready").in("room_id",ids);
+const m=await db.from("room_members")
+.select("room_id,user_id,team_no,is_ready")
+.in("room_id",ids);
+
 if(m.error)throw m.error;
 members=m.data||[];
+
 const pids=[...new Set(members.map(m=>m.user_id))];
+
 if(pids.length){
-const p=await db.from("profiles").select("id,nickname").in("id",pids);
+const p=await db.from("profiles")
+.select("id,nickname")
+.in("id",pids);
+
 if(p.error)throw p.error;
 profiles=p.data||[];
 }
 }
+
 const names=new Map(profiles.map(p=>[p.id,p.nickname]));
-rooms=(data||[]).map(r=>({...r,members:members.filter(m=>m.room_id===r.id).map(m=>({...m,nickname:names.get(m.user_id)||"사령관"}))}));
+
+rooms=(data||[]).map(r=>({
+...r,
+members:members.filter(m=>m.room_id===r.id).map(m=>({...m,nickname:names.get(m.user_id)||"사령관"}))
+}));
+
 renderRooms();
 }
+
 function renderRooms(){
-const list=$("#roomList");list.replaceChildren();
+const list=$("#roomList");
+list.replaceChildren();
+
 const visible=rooms.filter(r=>filter==="all"||r.game_type===filter);
-$("#empty").textContent=!user?"로그인하면 온라인 작전실을 확인할 수 있습니다.":visible.length?"":"아직 작전실이 없습니다. 첫 작전실을 만들어 보세요!";
+
+$("#empty").textContent=!user
+?"로그인하면 온라인 작전실을 확인할 수 있습니다."
+:visible.length?"":"아직 작전실이 없습니다. 첫 작전실을 만들어 보세요!";
+
 visible.forEach(r=>{
-const card=document.createElement("div");card.className="room";
+const card=document.createElement("div");
+card.className="room";
+
 const info=document.createElement("div");
 info.innerHTML=`<strong>${escapeText(r.name)}</strong><div class="meta">${r.game_type==="ranked"?"랭크전":"일반전"} · ${escapeText(r.mode)} · ${r.members.length}/${r.max_players}명</div>`;
-const btn=document.createElement("button");btn.className="btn secondary";btn.textContent=r.status==="playing"?"게임 진행 중":"참가";
+
+const btn=document.createElement("button");
+btn.className="btn secondary";
+btn.textContent=r.status==="playing"?"게임 진행 중":"참가";
 btn.disabled=r.status!=="waiting"&&!r.members.some(m=>m.user_id===user?.id);
 btn.onclick=()=>enterRoom(r);
-card.append(info,btn);list.append(card);
+
+card.append(info,btn);
+list.append(card);
 });
 }
+
 async function createRoom(){
 if(!user){askLogin();toast("먼저 로그인하세요.");return;}
+
 const name=$("#roomName").value.trim()||"이름 없는 작전실";
-const type=$("#roomType").value,mode=$("#roomMode").value;
-if(type==="ranked"&&!["1대1","5대5"].includes(mode)){toast("랭크전은 1대1 또는 5대5만 가능합니다.");return;}
-const button=$("#create");button.disabled=true;
+const type=$("#roomType").value;
+const mode=$("#roomMode").value;
+
+if(type==="ranked"&&!["1대1","5대5"].includes(mode)){
+toast("랭크전은 1대1 또는 5대5만 가능합니다.");
+return;
+}
+
+const button=$("#create");
+button.disabled=true;
+
 try{
 const code=Math.random().toString(36).slice(2,8).toUpperCase();
-const {data:room,error}=await db.from("rooms").insert({code,name,game_type:type,mode,host_id:user.id,max_players:cap[mode],status:"waiting"}).select().single();
+
+const {data:room,error}=await db.from("rooms").insert({
+code,name,game_type:type,mode,host_id:user.id,max_players:cap[mode],status:"waiting"
+}).select().single();
+
 if(error)throw error;
-const {error:joinError}=await db.from("room_members").insert({room_id:room.id,user_id:user.id,team_no:1,is_ready:false});
+
+const {error:joinError}=await db.from("room_members").insert({
+room_id:room.id,user_id:user.id,team_no:1,is_ready:false
+});
+
 if(joinError)throw joinError;
+
 $("#roomName").value="";
 toast("작전실을 만들었습니다.");
 await loadRooms();
 await enterRoom(room);
-}catch(err){toast("생성 실패: "+err.message);}
-finally{button.disabled=false;}
+
+}catch(err){
+toast("생성 실패: "+err.message);
+}finally{
+button.disabled=false;
 }
+}
+
 async function enterRoom(room){
 if(!user){askLogin();return;}
-if(room.status==="playing"&&!room.members?.some(m=>m.user_id===user.id)){toast("이미 시작된 게임입니다.");return;}
+
+if(room.status==="playing"&&!room.members?.some(m=>m.user_id===user.id)){
+toast("이미 시작된 게임입니다.");
+return;
+}
+
 try{
-let {data:member,error}=await db.from("room_members").select("user_id").eq("room_id",room.id).eq("user_id",user.id).maybeSingle();
+let {data:member,error}=await db.from("room_members")
+.select("user_id")
+.eq("room_id",room.id)
+.eq("user_id",user.id)
+.maybeSingle();
+
 if(error)throw error;
+
 if(!member){
 const {error:joinError}=await db.rpc("join_room",{p_code:room.code});
 if(joinError)throw joinError;
 }
+
 currentRoom=room;
 await refreshWaitingRoom();
 showPage(room.status==="playing"?"game":"waiting");
 subscribeRoom();
-}catch(err){toast("참가할 수 없습니다: "+err.message);}
+
+}catch(err){
+toast("참가할 수 없습니다: "+err.message);
 }
+}
+
 async function refreshWaitingRoom(){
 if(!currentRoom)return;
-const {data:room,error}=await db.from("rooms").select("*").eq("id",currentRoom.id).single();
+
+const {data:room,error}=await db.from("rooms")
+.select("*")
+.eq("id",currentRoom.id)
+.single();
+
 if(error)throw error;
 currentRoom=room;
-const {data:members,error:memberError}=await db.from("room_members").select("room_id,user_id,team_no,is_ready").eq("room_id",room.id);
+
+const {data:members,error:memberError}=await db.from("room_members")
+.select("room_id,user_id,team_no,is_ready")
+.eq("room_id",room.id);
+
 if(memberError)throw memberError;
+
 const ids=(members||[]).map(m=>m.user_id);
 let profiles=[];
+
 if(ids.length){
-const p=await db.from("profiles").select("id,nickname").in("id",ids);
+const p=await db.from("profiles")
+.select("id,nickname")
+.in("id",ids);
+
 if(p.error)throw p.error;
 profiles=p.data||[];
 }
+
 const nameMap=new Map(profiles.map(p=>[p.id,p.nickname]));
-roomMembers=(members||[]).map(m=>({...m,nickname:nameMap.get(m.user_id)||"사령관"}));
+
+roomMembers=(members||[]).map(m=>({
+...m,nickname:nameMap.get(m.user_id)||"사령관"
+}));
+
 renderWaitingRoom();
+
 if(room.status==="playing"){
 $("#gameInfo").textContent=`${room.name} · ${room.mode} · ${roomMembers.length}명 참가`;
 showPage("game");
 }
 }
+
 function teamCount(teamNo){
 return roomMembers.filter(m=>m.team_no===teamNo).length;
 }
+
 function renderWaitingRoom(){
 const room=currentRoom;
+
 $("#waitingTitle").textContent=room.name;
 $("#roomInfo").textContent=`${room.game_type==="ranked"?"랭크전":"일반전"} · ${room.mode} · 초대 코드 ${room.code} · 방장 ${room.host_id===user.id?"나":"다른 사령관"}`;
 $("#playerCount").textContent=`${roomMembers.length}/${room.max_players}명`;
+
 const membersEl=$("#members");
 membersEl.replaceChildren();
+
 roomMembers.forEach(m=>{
-const div=document.createElement("div");div.className="member";
-const left=document.createElement("div");left.className="member-left";
-const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=m.nickname.slice(0,1);
-const name=document.createElement("strong");name.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
+const div=document.createElement("div");
+div.className="member";
+
+const left=document.createElement("div");
+left.className="member-left";
+
+const avatar=document.createElement("div");
+avatar.className="avatar";
+avatar.textContent=m.nickname.slice(0,1);
+
+const name=document.createElement("strong");
+name.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
+
 left.append(avatar,name);
-const right=document.createElement("div");right.className=m.is_ready?"ready":"not-ready";
+
+const right=document.createElement("div");
+right.className=m.is_ready?"ready":"not-ready";
 right.textContent=m.is_ready?"준비 완료":"준비 중";
-div.append(left,right);membersEl.append(div);
+
+div.append(left,right);
+membersEl.append(div);
 });
-const teamEl=$("#teams");teamEl.replaceChildren();
-const teamTotal=room.mode.includes("대")&&room.mode.endsWith("대2")?3:(room.mode==="1대1대1"?3:2);
+
+const teamEl=$("#teams");
+teamEl.replaceChildren();
+
+const teamTotal=room.mode==="1대1대1"||room.mode==="2대2대2"?3:2;
 const maxPerTeam=teamLimit[room.mode]||5;
+
 for(let i=1;i<=teamTotal;i++){
-const section=document.createElement("div");section.className="team";
-const title=document.createElement("h3");title.textContent=`${i}팀`;
-const count=document.createElement("span");count.className="muted";count.textContent=`${teamCount(i)}/${maxPerTeam}`;
+const section=document.createElement("div");
+section.className="team";
+
+const title=document.createElement("h3");
+title.textContent=`${i}팀`;
+
+const count=document.createElement("span");
+count.className="muted";
+count.textContent=`${teamCount(i)}/${maxPerTeam}`;
 title.append(count);
-const list=document.createElement("div");list.className="team-list";
+
+const list=document.createElement("div");
+list.className="team-list";
+
 roomMembers.filter(m=>m.team_no===i).forEach(m=>{
-const line=document.createElement("div");line.className="muted";line.style.padding="5px 0";line.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
+const line=document.createElement("div");
+line.className="muted";
+line.style.padding="5px 0";
+line.textContent=m.nickname+(m.user_id===room.host_id?" 👑":"");
 list.append(line);
 });
-const select=document.createElement("button");select.className="btn secondary full";select.textContent=roomMembers.find(m=>m.user_id===user.id)?.team_no===i?"현재 내 팀": "이 팀 선택";
+
+const select=document.createElement("button");
+select.className="btn secondary full";
+select.textContent=roomMembers.find(m=>m.user_id===user.id)?.team_no===i?"현재 내 팀":"이 팀 선택";
 select.disabled=room.status!=="waiting"||roomMembers.find(m=>m.user_id===user.id)?.team_no===i||teamCount(i)>=maxPerTeam;
 select.onclick=()=>changeTeam(i);
-section.append(title,list,select);teamEl.append(section);
+
+section.append(title,list,select);
+teamEl.append(section);
 }
+
 const me=roomMembers.find(m=>m.user_id===user.id);
+
 $("#readyButton").classList.toggle("hidden",room.status!=="waiting");
 $("#readyButton").textContent=me?.is_ready?"준비 취소":"준비 완료";
 $("#readyButton").disabled=!me;
+
 const isHost=room.host_id===user.id;
 const allReady=roomMembers.length>=2&&roomMembers.every(m=>m.is_ready);
+
 $("#startButton").classList.toggle("hidden",!isHost||room.status!=="waiting");
 $("#startButton").disabled=!allReady;
-$("#waitingMessage").textContent=room.status!=="waiting"?"게임이 시작되었습니다.":!isHost?"방장이 게임을 시작할 때까지 기다려 주세요.":allReady?"모든 참가자가 준비했습니다. 게임을 시작할 수 있습니다.":"모든 참가자가 준비해야 게임을 시작할 수 있습니다.";
+
+$("#waitingMessage").textContent=room.status!=="waiting"
+?"게임이 시작되었습니다."
+:!isHost
+?"방장이 게임을 시작할 때까지 기다려 주세요."
+:allReady
+?"모든 참가자가 준비했습니다. 게임을 시작할 수 있습니다."
+:"모든 참가자가 준비해야 게임을 시작할 수 있습니다.";
 }
+
 async function changeTeam(teamNo){
 try{
-const {error}=await db.rpc("set_room_team",{p_room_id:currentRoom.id,p_team_no:teamNo});
+const {error}=await db.rpc("set_room_team",{
+p_room_id:currentRoom.id,p_team_no:teamNo
+});
 if(error)throw error;
-await refreshWaitingRoom();toast(`${teamNo}팀으로 이동했습니다.`);
-}catch(err){toast(err.message);}
+await refreshWaitingRoom();
+toast(`${teamNo}팀으로 이동했습니다.`);
+}catch(err){
+toast(err.message);
 }
+}
+
 async function toggleReady(){
 const me=roomMembers.find(m=>m.user_id===user.id);
 if(!me)return;
+
 try{
-const {error}=await db.rpc("set_room_ready",{p_room_id:currentRoom.id,p_ready:!me.is_ready});
+const {error}=await db.rpc("set_room_ready",{
+p_room_id:currentRoom.id,p_ready:!me.is_ready
+});
 if(error)throw error;
 await refreshWaitingRoom();
-}catch(err){toast(err.message);}
+}catch(err){
+toast(err.message);
 }
+}
+
 async function startGame(){
 if(!currentRoom)return;
-const button=$("#startButton");button.disabled=true;
+
+const button=$("#startButton");
+button.disabled=true;
+
 try{
 const {error}=await db.rpc("start_room",{p_room_id:currentRoom.id});
 if(error)throw error;
 await refreshWaitingRoom();
 toast("전쟁이 시작되었습니다!");
-}catch(err){toast(err.message);button.disabled=false;}
+}catch(err){
+toast(err.message);
+button.disabled=false;
 }
+}
+
 function subscribeRoom(){
 if(channel)db.removeChannel(channel);
 if(!currentRoom)return;
+
 channel=db.channel("waiting-"+currentRoom.id)
-.on("postgres_changes",{event:"*",schema:"public",table:"room_members",filter:"room_id=eq."+currentRoom.id},()=>refreshWaitingRoom().catch(e=>console.error(e)))
-.on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+currentRoom.id},()=>refreshWaitingRoom().catch(e=>console.error(e)))
+.on("postgres_changes",{
+event:"*",schema:"public",table:"room_members",filter:"room_id=eq."+currentRoom.id
+},()=>refreshWaitingRoom().catch(e=>console.error(e)))
+.on("postgres_changes",{
+event:"*",schema:"public",table:"rooms",filter:"id=eq."+currentRoom.id
+},()=>refreshWaitingRoom().catch(e=>console.error(e)))
 .subscribe();
 }
+
 $("#create").onclick=createRoom;
-$("#refresh").onclick=()=>loadRooms().then(()=>toast("목록을 갱신했습니다.")).catch(e=>toast(e.message));
+
+$("#refresh").onclick=()=>loadRooms()
+.then(()=>toast("목록을 갱신했습니다."))
+.catch(e=>toast(e.message));
+
 $("#account").onclick=async()=>{
 if(user){
 const {error}=await db.auth.signOut();
-if(error)toast(error.message);else toast("로그아웃했습니다.");
-}else askLogin();
+if(error)toast(error.message);
+else toast("로그아웃했습니다.");
+}else{
+askLogin();
+}
 };
-$("#authForm").addEventListener("submit",authSubmit);
+
+$("#googleLogin").onclick=loginWithGoogle;
 $("#authClose").onclick=()=>$("#authDialog").close();
-$("#authSwitch").onclick=()=>setAuthMode(authMode==="login"?"signup":"login");
+
 $("#readyButton").onclick=toggleReady;
 $("#startButton").onclick=startGame;
-$("#backLobby").onclick=()=>{if(channel){db.removeChannel(channel);channel=null;}currentRoom=null;showPage("lobby");loadRooms();};
-$("#gameBack").onclick=()=>{if(channel){db.removeChannel(channel);channel=null;}currentRoom=null;showPage("lobby");loadRooms();};
+
+$("#backLobby").onclick=()=>{
+if(channel){db.removeChannel(channel);channel=null;}
+currentRoom=null;
+showPage("lobby");
+loadRooms();
+};
+
+$("#gameBack").onclick=()=>{
+if(channel){db.removeChannel(channel);channel=null;}
+currentRoom=null;
+showPage("lobby");
+loadRooms();
+};
+
 document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
-filter=btn.dataset.filter;renderRooms();
+filter=btn.dataset.filter;
+renderRooms();
 });
+
 $("#roomType").onchange=()=>{
-if($("#roomType").value==="ranked"&&!["1대1","5대5"].includes($("#roomMode").value))$("#roomMode").value="1대1";
-[...$("#roomMode").options].forEach(o=>o.disabled=$("#roomType").value==="ranked"&&!["1대1","5대5"].includes(o.value));
+if($("#roomType").value==="ranked"&&!["1대1","5대5"].includes($("#roomMode").value)){
+$("#roomMode").value="1대1";
+}
+[...$("#roomMode").options].forEach(o=>{
+o.disabled=$("#roomType").value==="ranked"&&!["1대1","5대5"].includes(o.value);
+});
 };
+
 async function init(){
-if(!window.supabase?.createClient){toast("Supabase 라이브러리를 불러오지 못했습니다.");return;}
+if(!window.supabase?.createClient){
+toast("Supabase 라이브러리를 불러오지 못했습니다.");
+return;
+}
+
 db=window.supabase.createClient(URL,KEY);
+
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
+
 await authChanged(data.session);
-db.auth.onAuthStateChange((_event,session)=>queueMicrotask(()=>authChanged(session).catch(e=>toast(e.message))));
-const roomChannel=db.channel("room-list-live")
+
+db.auth.onAuthStateChange((_event,session)=>{
+queueMicrotask(()=>authChanged(session).catch(e=>toast(e.message)));
+});
+
+db.channel("room-list-live")
 .on("postgres_changes",{event:"*",schema:"public",table:"rooms"},()=>loadRooms().catch(console.error))
 .on("postgres_changes",{event:"*",schema:"public",table:"room_members"},()=>loadRooms().catch(console.error))
 .subscribe();
 }
-setAuthMode("login");
-init().catch(e=>{console.error(e);toast("연결 오류: "+e.message);});
+
+init().catch(e=>{
+console.error(e);
+toast("연결 오류: "+e.message);
+});
 })();
 </script>
 </body>
 </html>
+
