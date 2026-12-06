@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <title>NATION WAR — 국가전쟁</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">NW</span><span>NATION <b>WAR</b><small>국가전쟁 온라인</small></span></a>
+    <div class="top-actions"><span class="status-dot"></span><span>전략 사령부</span><button class="avatar" id="profileButton" aria-label="프로필">U</button></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> BUILD YOUR NATION</div>
+        <h1>세계를 움직이는<br><em>전략의 시작.</em></h1>
+        <p>국가를 세우고, 경제를 키우고, 동맹과 전쟁으로<br class="desktop"> 새로운 역사를 만들어 보세요.</p>
+        <div class="hero-actions"><button class="primary-btn" id="quickCreate">새 전쟁 시작하기 <span>↗</span></button><a class="text-link" href="#rooms">작전실 둘러보기 <span>↓</span></a></div>
+      </div>
+      <div class="map-card">
+        <div class="map-head"><span>TACTICAL WORLD MAP</span><span class="live-pill"><i></i> WORLD VIEW</span></div>
+        <svg class="world-map" viewBox="0 0 680 340" role="img" aria-label="가상의 대륙과 국가 경계가 표시된 전략 지도">
+          <defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#9fb4c8" opacity=".2"/></pattern></defs>
+          <rect width="680" height="340" fill="url(#dots)"/>
+          <g stroke="#d6e5ef" stroke-width="2" stroke-linejoin="round">
+            <path class="land land1" d="M55 91 93 54 145 47 175 67 213 72 230 103 210 126 191 133 181 165 150 180 132 164 103 173 82 147 58 140Z"/>
+            <path class="land land2" d="M179 183 211 174 239 196 247 231 232 270 217 308 194 286 187 251 169 220Z"/>
+            <path class="land land3" d="M294 75 333 56 376 64 398 88 382 111 354 119 344 148 315 143 297 119 278 103Z"/>
+            <path class="land land4" d="M337 157 369 137 405 150 419 185 401 225 380 261 350 244 330 207Z"/>
+            <path class="land land5" d="M405 78 455 54 511 62 541 84 584 82 621 111 604 139 567 146 544 169 508 156 485 178 450 155 425 130Z"/>
+            <path class="land land6" d="M520 208 555 190 588 202 610 232 591 258 554 266 527 247Z"/>
+          </g>
+          <g fill="none" stroke="#f0f6fa" stroke-width="1.2" opacity=".8">
+            <path d="M112 57 126 95 103 132M163 53 158 100 190 130M319 63 329 102 304 126M367 67 354 105 385 111M455 58 465 103 438 145M523 66 523 111 565 142M363 157 377 199 354 239M550 197 558 235"/>
+          </g>
+          <g class="map-label"><text x="125" y="112">AURORA</text><text x="194" y="238">SOL</text><text x="323" y="103">NOVA</text><text x="364" y="202">VERDE</text><text x="506" y="113">EASTRIA</text><text x="560" y="238">ISLES</text></g>
+          <g class="map-points"><circle cx="145" cy="113" r="4"/><circle cx="329" cy="103" r="4"/><circle cx="505" cy="111" r="4"/></g>
+        </svg>
+        <div class="map-legend"><span><i class="legend-dot blue"></i> 북부 연합</span><span><i class="legend-dot gold"></i> 중앙 왕국</span><span><i class="legend-dot mint"></i> 남부 연맹</span><span class="map-note">가상 세계 · 전략 지도</span></div>
+      </div>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat"><span class="stat-icon">⚔</span><div><b>7가지 전투 모드</b><small>1대1부터 2대2대2까지</small></div></div>
+      <div class="stat"><span class="stat-icon">◎</span><div><b>국가 단위 전략</b><small>경제 · 군사 · 영토 확장</small></div></div>
+      <div class="stat"><span class="stat-icon">♜</span><div><b>방 만들기 & 참가</b><small>친구와 함께 작전 수립</small></div></div>
+    </section>
+
+    <section class="content-grid" id="rooms">
+      <div class="panel rooms-panel">
+        <div class="section-heading"><div><div class="eyebrow">BATTLE ROOMS</div><h2>작전실</h2></div><button class="outline-btn" id="refreshRooms">새로고침 ↻</button></div>
+        <div class="room-tabs"><button class="tab active" data-filter="all">전체 작전실</button><button class="tab" data-filter="normal">일반전</button><button class="tab" data-filter="ranked">랭크전</button></div>
+        <div id="roomList" class="room-list"></div>
+        <div class="empty-hint" id="emptyHint">아직 표시할 작전실이 없어요. 첫 방을 만들어 보세요!</div>
+      </div>
+      <aside class="side-column">
+        <div class="panel create-panel"><div class="eyebrow">CREATE A ROOM</div><h2>새 작전실 만들기</h2><p>게임 규칙과 인원을 정하고 동료를 초대하세요.</p>
+          <label>작전실 이름<input id="roomName" maxlength="24" placeholder="예: 주말 국가전"></label>
+          <label>게임 유형<select id="roomType"><option value="normal">일반전</option><option value="ranked">랭크전</option></select></label>
+          <label>전투 모드<select id="roomMode"><option>1대1</option><option>2대2</option><option>3대3</option><option>4대4</option><option>5대5</option><option>1대1대1</option><option>2대2대2</option></select></label>
+          <label>내 닉네임<input id="nickname" maxlength="12" placeholder="사령관 이름" value="Commander"></label>
+          <button class="primary-btn full" id="createRoom">작전실 생성하기 <span>＋</span></button>
+          <small class="local-note">현재는 화면 시제품입니다. 실제 온라인 방 공유는 Supabase 연결 후 활성화됩니다.</small>
+        </div>
+        <div class="panel rules-panel"><div class="eyebrow">FIELD MANUAL</div><h3>전쟁 규칙 요약</h3><ul><li>게임 시작 3분 후 공격 가능</li><li>워커 1명당 초당 1원 생산</li><li>전투는 5개 항목의 우세 수로 판정</li><li>영토를 모두 잃으면 국가 멸망</li></ul></div>
+      </aside>
+    </section>
+    <footer> NATION WAR <span>·</span> 국가전쟁 프로젝트 <span>·</span> PRE-ALPHA</footer>
+  </main>
+
+  <dialog id="roomDialog" class="dialog"><form method="dialog" class="dialog-card"><button class="dialog-close" aria-label="닫기">×</button><div class="eyebrow">ROOM CREATED</div><h2>작전실이 준비됐어요.</h2><p>아래 코드를 친구에게 공유하세요.</p><div class="invite-code" id="inviteCode">------</div><button type="button" class="outline-btn full" id="copyCode">초대 코드 복사</button><button class="primary-btn full">확인</button></form></dialog>
+  <dialog id="joinDialog" class="dialog"><form method="dialog" class="dialog-card"><button class="dialog-close" aria-label="닫기">×</button><div class="eyebrow">JOIN BATTLE</div><h2 id="joinTitle">작전실 참가</h2><p id="joinInfo"></p><button class="primary-btn full">확인</button></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
